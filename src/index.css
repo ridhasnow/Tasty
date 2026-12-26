@@ -1,0 +1,21 @@
+:root {
+  font-family: 'Cairo', system-ui, sans-serif;
+  color: #17130f;
+  background: #fffdf7;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --ink: #17130f;
+  --cream: #fffaf0;
+  --yellow: #ffd84d;
+  --pink: #f65d86;
+  --green: #2fbf71;
+  --red: #d84d52;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+button, input { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
