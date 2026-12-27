@@ -2,25 +2,18 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isAdmin() {
-      return request.auth != null
-        && request.auth.token.email == 'REPLACE_WITH_ADMIN_EMAIL'
-        && request.auth.token.email_verified == true;
-    }
-
     match /products/{productId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if true;
     }
 
     match /drivers/{driverId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if true;
     }
 
     match /customers/{customerId} {
-      allow get: if true;
-      allow list: if isAdmin();
+      allow get, list: if true;
       allow create: if request.resource.data.keys().hasOnly([
           'id', 'phone', 'firstName', 'lastName', 'birthDate', 'stamps', 'createdAt'
         ])
@@ -37,7 +30,7 @@ service cloud.firestore {
         && request.resource.data.birthDate is string
         && request.resource.data.stamps == 0
         && request.resource.data.createdAt is string;
-      allow update, delete: if isAdmin();
+      allow update, delete: if true;
     }
   }
 }

@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState, type CSSProperties, type FormEvent } from 'react'
-import { onAuthStateChanged, sendEmailVerification, signInWithEmailAndPassword, signOut, type User } from 'firebase/auth'
 import {
   CakeSlice,
   ChevronLeft,
@@ -18,7 +17,7 @@ import {
   Users,
   X,
 } from 'lucide-react'
-import { auth, db, isFirebaseConfigured, storage } from './firebase'
+import { db, isFirebaseConfigured, storage } from './firebase'
 import { collection, deleteDoc, doc, getDoc, getDocs, setDoc, type Firestore } from 'firebase/firestore'
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage'
 import './App.css'
@@ -85,14 +84,14 @@ function normalizePhone(phone: string) {
 
 function App() {
   const isAdmin = window.location.pathname.toLowerCase().includes('/admin')
-  const adminEmail = (import.meta.env.VITE_ADMIN_EMAIL || '').trim().toLowerCase()
+  const configuredAdminPassword = (import.meta.env.VITE_ADMIN_PASSWORD || '').trim()
   const [products, setProducts] = useState<Product[]>(() => readLocal('td-products', seedProducts))
   const [customers, setCustomers] = useState<Customer[]>(() => readLocal('td-customers', []))
   const [drivers, setDrivers] = useState<Driver[]>(() => readLocal('td-drivers', seedDrivers))
   const [currentCustomer, setCurrentCustomer] = useState<Customer | null>(() => readLocal('td-session', null))
   const [signupOpen, setSignupOpen] = useState(false)
   const [loginOpen, setLoginOpen] = useState(false)
-  const [adminUser, setAdminUser] = useState<User | null>(null)
+  const [adminLoggedIn, setAdminLoggedIn] = useState(() => sessionStorage.getItem('td-admin') === 'true')
   const [appError, setAppError] = useState('')
   const [adminTab, setAdminTab] = useState<'menu' | 'customers' | 'drivers'>('menu')
   const [search, setSearch] = useState('')
@@ -100,8 +99,6 @@ function App() {
   const [stampCode, setStampCode] = useState('')
   const [stampMessage, setStampMessage] = useState('')
   const [mobileMenu, setMobileMenu] = useState(false)
-  const adminLoggedIn = Boolean(adminUser?.emailVerified && adminUser.email && adminUser.email.toLowerCase() === adminEmail)
-
   useEffect(() => {
     const firestore = db
     if (!isFirebaseConfigured || !firestore || !currentCustomer) return
@@ -139,11 +136,6 @@ function App() {
   useEffect(() => {
     saveLocal('td-session', currentCustomer)
   }, [currentCustomer])
-
-  useEffect(() => {
-    if (!auth) return
-    return onAuthStateChanged(auth, setAdminUser)
-  }, [])
 
   useEffect(() => {
     async function loadPublicCatalog() {
@@ -285,10 +277,6 @@ function App() {
       return
     }
     const nextStamps = currentCustomer.stamps + 1
-    if (isFirebaseConfigured && !adminLoggedIn) {
-      setAppError('صاحب المحل يلزمو يدخل للوحة الإدارة على نفس الجهاز قبل ما يزيد النقطة.')
-      return
-    }
     const updated = { ...currentCustomer, stamps: nextStamps }
     try {
       await persistDocument('customers', updated.id, updated)
@@ -387,27 +375,18 @@ function App() {
   async function loginAdmin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setAppError('')
-    if (!auth || !isFirebaseConfigured || !adminEmail) {
-      setAppError('إعداد Firebase أو بريد الإدارة ناقص.')
+    if (!configuredAdminPassword) {
+      setAppError('يلزم ضبط VITE_ADMIN_PASSWORD في Render.')
       return
     }
     const form = new FormData(event.currentTarget)
-    const email = String(form.get('email') ?? '').trim().toLowerCase()
     const password = String(form.get('password') ?? '')
-    if (email !== adminEmail) {
-      setAppError('البريد هذا موش البريد المخصّص للإدارة.')
+    if (password !== configuredAdminPassword) {
+      setAppError('كلمة السر خاطئة.')
       return
     }
-    try {
-      const credential = await signInWithEmailAndPassword(auth, email, password)
-      if (!credential.user.emailVerified) {
-        await sendEmailVerification(credential.user)
-        await signOut(auth)
-        setAppError('بعثنالك رسالة تأكيد للبريد. أكّد البريد وبعد عاود الدخول.')
-      }
-    } catch {
-      setAppError('تعذّر الدخول. راجع البريد وكلمة السر وإعدادات Firebase Authentication.')
-    }
+    sessionStorage.setItem('td-admin', 'true')
+    setAdminLoggedIn(true)
   }
 
   if (isAdmin) {
@@ -418,7 +397,6 @@ function App() {
             <div className="admin-lock"><ShieldCheck size={38} /></div>
             <p className="eyebrow">Tasty Dalloul</p>
             <h1>دخول الإدارة</h1>
-            <input name="email" type="email" placeholder="البريد الإلكتروني للإدارة" autoComplete="username" required />
             <input name="password" type="password" placeholder="كلمة السر" required />
             <button type="submit" className="primary-btn">دخول</button>
             {appError && <p className="form-error" role="alert">{appError}</p>}
@@ -433,7 +411,7 @@ function App() {
                 <button className={adminTab === 'customers' ? 'active' : ''} onClick={() => setAdminTab('customers')}><Users size={19} /> الحرفاء</button>
                 <button className={adminTab === 'drivers' ? 'active' : ''} onClick={() => setAdminTab('drivers')}><Truck size={19} /> الموصلين</button>
               </nav>
-              <button className="logout-btn" onClick={() => auth && void signOut(auth)}>خروج</button>
+              <button className="logout-btn" onClick={() => { sessionStorage.removeItem('td-admin'); setAdminLoggedIn(false) }}>خروج</button>
             </aside>
             <main className="admin-main">
               {appError && <p className="app-alert" role="alert">{appError}</p>}
