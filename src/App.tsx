@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties, type FormEvent } from 'react'
+import { onAuthStateChanged, sendEmailVerification, signInWithEmailAndPassword, signOut, type User } from 'firebase/auth'
 import {
   CakeSlice,
   ChevronLeft,
@@ -17,8 +18,8 @@ import {
   Users,
   X,
 } from 'lucide-react'
-import { db, isFirebaseConfigured, storage } from './firebase'
-import { collection, deleteDoc, doc, getDocs, setDoc } from 'firebase/firestore'
+import { auth, db, isFirebaseConfigured, storage } from './firebase'
+import { collection, deleteDoc, doc, getDoc, getDocs, setDoc, type Firestore } from 'firebase/firestore'
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage'
 import './App.css'
 
@@ -74,31 +75,65 @@ function saveLocal<T>(key: string, value: T) {
   localStorage.setItem(key, JSON.stringify(value))
 }
 
+function normalizePhone(phone: string) {
+  const digits = phone.replace(/\D/g, '')
+  if (digits.startsWith('00216')) return digits.slice(2)
+  if (digits.startsWith('216')) return digits
+  if (digits.startsWith('0')) return `216${digits.slice(1)}`
+  return digits
+}
+
 function App() {
   const isAdmin = window.location.pathname.toLowerCase().includes('/admin')
+  const adminEmail = (import.meta.env.VITE_ADMIN_EMAIL || '').trim().toLowerCase()
   const [products, setProducts] = useState<Product[]>(() => readLocal('td-products', seedProducts))
   const [customers, setCustomers] = useState<Customer[]>(() => readLocal('td-customers', []))
   const [drivers, setDrivers] = useState<Driver[]>(() => readLocal('td-drivers', seedDrivers))
   const [currentCustomer, setCurrentCustomer] = useState<Customer | null>(() => readLocal('td-session', null))
   const [signupOpen, setSignupOpen] = useState(false)
-  const [adminLoggedIn, setAdminLoggedIn] = useState(false)
+  const [loginOpen, setLoginOpen] = useState(false)
+  const [adminUser, setAdminUser] = useState<User | null>(null)
+  const [appError, setAppError] = useState('')
   const [adminTab, setAdminTab] = useState<'menu' | 'customers' | 'drivers'>('menu')
   const [search, setSearch] = useState('')
   const [stampModal, setStampModal] = useState(false)
   const [stampCode, setStampCode] = useState('')
   const [stampMessage, setStampMessage] = useState('')
   const [mobileMenu, setMobileMenu] = useState(false)
+  const adminLoggedIn = Boolean(adminUser?.emailVerified && adminUser.email && adminUser.email.toLowerCase() === adminEmail)
 
   useEffect(() => {
-    saveLocal('td-products', products)
+    const firestore = db
+    if (!isFirebaseConfigured || !firestore || !currentCustomer) return
+    const phoneId = normalizePhone(currentCustomer.phone)
+    if (phoneId === currentCustomer.id) return
+    async function refreshLegacySession(firestoreInstance: Firestore) {
+      try {
+        const snapshot = await getDoc(doc(firestoreInstance, 'customers', phoneId))
+        if (snapshot.exists()) {
+          setCurrentCustomer({ id: snapshot.id, ...snapshot.data() } as Customer)
+        } else {
+          setCurrentCustomer(null)
+          setAppError('الحساب المحفوظ على هذا الجهاز موش موجود في قاعدة البيانات. اعمل حساب جديد.')
+        }
+      } catch {
+        setCurrentCustomer(null)
+        setAppError('ما نجّمش نتحقّق من الحساب المحفوظ. جرّب تسجيل الدخول برقم الهاتف.')
+      }
+    }
+    void refreshLegacySession(firestore)
+  }, [currentCustomer])
+
+  useEffect(() => {
+    if (!isFirebaseConfigured) saveLocal('td-products', products)
   }, [products])
 
   useEffect(() => {
-    saveLocal('td-customers', customers)
+    if (!isFirebaseConfigured) saveLocal('td-customers', customers)
   }, [customers])
 
   useEffect(() => {
-    saveLocal('td-drivers', drivers)
+    if (!isFirebaseConfigured) saveLocal('td-drivers', drivers)
   }, [drivers])
 
   useEffect(() => {
@@ -106,19 +141,56 @@ function App() {
   }, [currentCustomer])
 
   useEffect(() => {
-    async function loadFirebase() {
-      if (!isFirebaseConfigured || !db) return
-      const [productSnap, customerSnap, driverSnap] = await Promise.all([
-        getDocs(collection(db, 'products')),
-        getDocs(collection(db, 'customers')),
-        getDocs(collection(db, 'drivers')),
-      ])
-      if (!productSnap.empty) setProducts(productSnap.docs.map((item) => ({ id: item.id, ...item.data() } as Product)))
-      if (!customerSnap.empty) setCustomers(customerSnap.docs.map((item) => ({ id: item.id, ...item.data() } as Customer)))
-      if (!driverSnap.empty) setDrivers(driverSnap.docs.map((item) => ({ id: item.id, ...item.data() } as Driver)))
-    }
-    loadFirebase()
+    if (!auth) return
+    return onAuthStateChanged(auth, setAdminUser)
   }, [])
+
+  useEffect(() => {
+    async function loadPublicCatalog() {
+      if (!isFirebaseConfigured || !db) return
+      try {
+        const [productSnap, driverSnap] = await Promise.all([
+          getDocs(collection(db, 'products')),
+          getDocs(collection(db, 'drivers')),
+        ])
+        setProducts(productSnap.empty ? seedProducts : productSnap.docs.map((item) => ({ id: item.id, ...item.data() } as Product)))
+        setDrivers(driverSnap.empty ? seedDrivers : driverSnap.docs.map((item) => ({ id: item.id, ...item.data() } as Driver)))
+      } catch {
+        setAppError('ما نجّمش نحمّل الكاتالوغ. تأكّد من إعدادات Firebase وقواعد Firestore.')
+      }
+    }
+    void loadPublicCatalog()
+  }, [])
+
+  useEffect(() => {
+    const firestore = db
+    async function loadAdminData() {
+      if (!adminLoggedIn || !firestore) return
+      try {
+        const [productSnap, customerSnap, driverSnap] = await Promise.all([
+          getDocs(collection(firestore, 'products')),
+          getDocs(collection(firestore, 'customers')),
+          getDocs(collection(firestore, 'drivers')),
+        ])
+        if (productSnap.empty) {
+          await Promise.all(seedProducts.map((item) => setDoc(doc(firestore, 'products', item.id), item)))
+          setProducts(seedProducts)
+        } else {
+          setProducts(productSnap.docs.map((item) => ({ id: item.id, ...item.data() } as Product)))
+        }
+        if (driverSnap.empty) {
+          await Promise.all(seedDrivers.map((item) => setDoc(doc(firestore, 'drivers', item.id), item)))
+          setDrivers(seedDrivers)
+        } else {
+          setDrivers(driverSnap.docs.map((item) => ({ id: item.id, ...item.data() } as Driver)))
+        }
+        setCustomers(customerSnap.docs.map((item) => ({ id: item.id, ...item.data() } as Customer)))
+      } catch {
+        setAppError('ما نجّمش نحمّل بيانات الإدارة. راجع تسجيل الإدارة وقواعد Firestore.')
+      }
+    }
+    void loadAdminData()
+  }, [adminLoggedIn])
 
   async function persistDocument(collectionName: string, id: string, data: object) {
     if (isFirebaseConfigured && db) await setDoc(doc(db, collectionName, id), data)
@@ -135,10 +207,17 @@ function App() {
 
   async function signup(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    setAppError('')
     const form = new FormData(event.currentTarget)
+    const phone = String(form.get('phone') ?? '').trim()
+    const phoneId = normalizePhone(phone)
+    if (phoneId.length < 8) {
+      setAppError('اكتب رقم هاتف صحيح.')
+      return
+    }
     const customer: Customer = {
-      id: crypto.randomUUID(),
-      phone: String(form.get('phone') ?? '').trim(),
+      id: phoneId,
+      phone,
       firstName: String(form.get('firstName') ?? '').trim(),
       lastName: String(form.get('lastName') ?? '').trim(),
       birthDate: String(form.get('birthDate') ?? ''),
@@ -146,14 +225,57 @@ function App() {
       createdAt: new Date().toISOString(),
     }
     if (!customer.phone || !customer.firstName || !customer.lastName || !customer.birthDate) return
-    setCustomers((items) => [...items, customer])
-    setCurrentCustomer(customer)
-    await persistDocument('customers', customer.id, customer)
-    setSignupOpen(false)
+    try {
+      if (isFirebaseConfigured && db) {
+        const customerRef = doc(db, 'customers', customer.id)
+        if ((await getDoc(customerRef)).exists()) {
+          setAppError('الرقم هذا مسجّل قبل. استعمل زر تسجيل الدخول.')
+          return
+        }
+        await setDoc(customerRef, customer)
+      } else if (customers.some((item) => normalizePhone(item.phone) === phoneId)) {
+        setAppError('الرقم هذا مسجّل قبل. استعمل زر تسجيل الدخول.')
+        return
+      }
+      setCustomers((items) => [...items.filter((item) => item.id !== customer.id), customer])
+      setCurrentCustomer(customer)
+      setSignupOpen(false)
+    } catch {
+      setAppError('ما نجّمش نسجّل الحساب. جرّب من جديد بعد ما تتأكّد من اتصال قاعدة البيانات.')
+    }
+  }
+
+  async function loginCustomer(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setAppError('')
+    const form = new FormData(event.currentTarget)
+    const phoneId = normalizePhone(String(form.get('phone') ?? ''))
+    if (phoneId.length < 8) {
+      setAppError('اكتب رقم الهاتف اللي سجلت بيه.')
+      return
+    }
+    try {
+      let customer: Customer | undefined
+      if (isFirebaseConfigured && db) {
+        const snapshot = await getDoc(doc(db, 'customers', phoneId))
+        if (snapshot.exists()) customer = { id: snapshot.id, ...snapshot.data() } as Customer
+      } else {
+        customer = customers.find((item) => normalizePhone(item.phone) === phoneId)
+      }
+      if (!customer) {
+        setAppError('ما لقيناش حساب بالرقم هذا. اكتب الرقم اللي عملت بيه الحساب.')
+        return
+      }
+      setCurrentCustomer(customer)
+      setLoginOpen(false)
+    } catch {
+      setAppError('ما نجّمش نلقاو الحساب. تأكّد من الاتصال بقاعدة البيانات وعاود.')
+    }
   }
 
   async function stampCustomer() {
     if (!currentCustomer) return
+    setAppError('')
     if (stampCode.trim().toLowerCase() !== 'good') {
       setStampMessage('الكود ما هوش صحيح')
       return
@@ -163,88 +285,143 @@ function App() {
       return
     }
     const nextStamps = currentCustomer.stamps + 1
+    if (isFirebaseConfigured && !adminLoggedIn) {
+      setAppError('صاحب المحل يلزمو يدخل للوحة الإدارة على نفس الجهاز قبل ما يزيد النقطة.')
+      return
+    }
     const updated = { ...currentCustomer, stamps: nextStamps }
-    setCurrentCustomer(updated)
-    setCustomers((items) => items.map((item) => item.id === updated.id ? updated : item))
-    await persistDocument('customers', updated.id, updated)
-    setStampMessage(nextStamps === 7 ? 'مبروك! ربحت هدية عشوائية 🎁' : `تمت إضافة نقطة! ${nextStamps}/7`)
-    setStampCode('')
+    try {
+      await persistDocument('customers', updated.id, updated)
+      setCurrentCustomer(updated)
+      setCustomers((items) => items.map((item) => item.id === updated.id ? updated : item))
+      setStampMessage(nextStamps === 7 ? 'مبروك! ربحت هدية عشوائية 🎁' : `تمت إضافة نقطة! ${nextStamps}/7`)
+      setStampCode('')
+    } catch {
+      setAppError('ما نجّمش نزيد النقطة. لازم دخول الإدارة يكون مفعّل.')
+    }
   }
 
-  function addProduct() {
+  async function addProduct() {
     const product: Product = {
       id: crypto.randomUUID(),
       name: 'منتج جديد',
       description: 'وصف لذيذ للمنتج',
       price: 10,
-      image: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=900&q=85',
+      image: '/dessert-1.svg',
       available: true,
     }
-    setProducts((items) => [...items, product])
+    try {
+      await persistDocument('products', product.id, product)
+      setProducts((items) => [...items, product])
+    } catch {
+      setAppError('ما نجّمش نضيف المنتج. تأكّد من دخول الإدارة.')
+    }
   }
 
   async function updateProduct(product: Product, patch: Partial<Product>) {
     const updated = { ...product, ...patch }
-    setProducts((items) => items.map((item) => item.id === product.id ? updated : item))
-    await persistDocument('products', updated.id, updated)
+    try {
+      await persistDocument('products', updated.id, updated)
+      setProducts((items) => items.map((item) => item.id === product.id ? updated : item))
+    } catch {
+      setAppError('ما نجّمش نحفظ التغيير. تأكّد من دخول الإدارة.')
+    }
   }
 
   async function deleteProduct(id: string) {
-    setProducts((items) => items.filter((item) => item.id !== id))
-    await removeDocument('products', id)
+    try {
+      await removeDocument('products', id)
+      setProducts((items) => items.filter((item) => item.id !== id))
+    } catch {
+      setAppError('ما نجّمش نحذف المنتج. تأكّد من دخول الإدارة.')
+    }
   }
 
   async function uploadProductImage(product: Product, file?: File) {
     if (!file) return
-    if (isFirebaseConfigured && storage) {
-      const imageRef = ref(storage, `products/${product.id}-${file.name}`)
-      await uploadBytes(imageRef, file)
-      const url = await getDownloadURL(imageRef)
-      await updateProduct(product, { image: url })
-    } else {
-      const reader = new FileReader()
-      reader.onload = () => updateProduct(product, { image: String(reader.result) })
-      reader.readAsDataURL(file)
+    try {
+      if (isFirebaseConfigured && storage) {
+        const imageRef = ref(storage, `products/${product.id}-${file.name}`)
+        await uploadBytes(imageRef, file)
+        const url = await getDownloadURL(imageRef)
+        await updateProduct(product, { image: url })
+      } else {
+        const reader = new FileReader()
+        reader.onload = () => void updateProduct(product, { image: String(reader.result) })
+        reader.readAsDataURL(file)
+      }
+    } catch {
+      setAppError('ما نجّمش نرفع الصورة. تأكّد من دخول الإدارة وإعداد Firebase Storage.')
     }
   }
 
   async function addDriver() {
     const driver: Driver = { id: crypto.randomUUID(), name: 'عامل جديد', phone: '+216' }
-    setDrivers((items) => [...items, driver])
+    try {
+      await persistDocument('drivers', driver.id, driver)
+      setDrivers((items) => [...items, driver])
+    } catch {
+      setAppError('ما نجّمش نضيف الموصل. تأكّد من دخول الإدارة.')
+    }
   }
 
   async function updateDriver(driver: Driver, patch: Partial<Driver>) {
     const updated = { ...driver, ...patch }
-    setDrivers((items) => items.map((item) => item.id === driver.id ? updated : item))
-    await persistDocument('drivers', updated.id, updated)
+    try {
+      await persistDocument('drivers', updated.id, updated)
+      setDrivers((items) => items.map((item) => item.id === driver.id ? updated : item))
+    } catch {
+      setAppError('ما نجّمش نحفظ بيانات الموصل. تأكّد من دخول الإدارة.')
+    }
   }
 
   async function deleteDriver(id: string) {
-    setDrivers((items) => items.filter((item) => item.id !== id))
-    await removeDocument('drivers', id)
+    try {
+      await removeDocument('drivers', id)
+      setDrivers((items) => items.filter((item) => item.id !== id))
+    } catch {
+      setAppError('ما نجّمش نحذف الموصل. تأكّد من دخول الإدارة.')
+    }
+  }
+
+  async function loginAdmin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setAppError('')
+    if (!auth || !isFirebaseConfigured || !adminEmail) {
+      setAppError('إعداد Firebase أو بريد الإدارة ناقص.')
+      return
+    }
+    const form = new FormData(event.currentTarget)
+    const email = String(form.get('email') ?? '').trim().toLowerCase()
+    const password = String(form.get('password') ?? '')
+    if (email !== adminEmail) {
+      setAppError('البريد هذا موش البريد المخصّص للإدارة.')
+      return
+    }
+    try {
+      const credential = await signInWithEmailAndPassword(auth, email, password)
+      if (!credential.user.emailVerified) {
+        await sendEmailVerification(credential.user)
+        await signOut(auth)
+        setAppError('بعثنالك رسالة تأكيد للبريد. أكّد البريد وبعد عاود الدخول.')
+      }
+    } catch {
+      setAppError('تعذّر الدخول. راجع البريد وكلمة السر وإعدادات Firebase Authentication.')
+    }
   }
 
   if (isAdmin) {
     return (
       <div className="admin-shell">
         {!adminLoggedIn ? (
-          <form className="admin-login" onSubmit={(event) => {
-            event.preventDefault()
-            const form = new FormData(event.currentTarget)
-            const configuredPassword = import.meta.env.VITE_ADMIN_PASSWORD
-            if (!configuredPassword) {
-              alert('دخول الإدارة التجريبي غير مفعّل. يلزم ضبط كلمة مرور الإدارة.')
-            } else if (String(form.get('password')) === configuredPassword) {
-              setAdminLoggedIn(true)
-            } else {
-              alert('كلمة السر خاطئة')
-            }
-          }}>
+          <form className="admin-login" onSubmit={loginAdmin}>
             <div className="admin-lock"><ShieldCheck size={38} /></div>
             <p className="eyebrow">Tasty Dalloul</p>
             <h1>دخول الإدارة</h1>
+            <input name="email" type="email" placeholder="البريد الإلكتروني للإدارة" autoComplete="username" required />
             <input name="password" type="password" placeholder="كلمة السر" required />
             <button type="submit" className="primary-btn">دخول</button>
+            {appError && <p className="form-error" role="alert">{appError}</p>}
             <a href="/" className="back-link"><ChevronLeft size={16} /> الرجوع للموقع</a>
           </form>
         ) : (
@@ -256,9 +433,10 @@ function App() {
                 <button className={adminTab === 'customers' ? 'active' : ''} onClick={() => setAdminTab('customers')}><Users size={19} /> الحرفاء</button>
                 <button className={adminTab === 'drivers' ? 'active' : ''} onClick={() => setAdminTab('drivers')}><Truck size={19} /> الموصلين</button>
               </nav>
-              <button className="logout-btn" onClick={() => setAdminLoggedIn(false)}>خروج</button>
+              <button className="logout-btn" onClick={() => auth && void signOut(auth)}>خروج</button>
             </aside>
             <main className="admin-main">
+              {appError && <p className="app-alert" role="alert">{appError}</p>}
               <header className="admin-header">
                 <div>
                   <p className="eyebrow">لوحة تحكم</p>
@@ -330,15 +508,24 @@ function App() {
           <a href="#catalog" onClick={() => setMobileMenu(false)}>الكاتالوغ</a>
           {currentCustomer && <button onClick={() => setStampModal(true)}>بطاقة الولاء</button>}
         </nav>
-        {currentCustomer ? (
-          <button className="profile-chip" onClick={() => setStampModal(true)}><UserRound size={18} /><span>{currentCustomer.firstName} {currentCustomer.lastName}</span></button>
-        ) : (
-          <button className="signup-pill" onClick={() => setSignupOpen(true)}>إنشاء حساب</button>
-        )}
+        <div className="topbar-actions">
+          {currentCustomer ? (
+            <>
+              <button className="profile-chip" onClick={() => setStampModal(true)}><UserRound size={18} /><span>{currentCustomer.firstName} {currentCustomer.lastName}</span></button>
+              <button className="login-pill" onClick={() => setCurrentCustomer(null)}>خروج</button>
+            </>
+          ) : (
+            <>
+              <button className="signup-pill" onClick={() => { setAppError(''); setSignupOpen(true) }}>إنشاء حساب</button>
+              <button className="login-pill" onClick={() => { setAppError(''); setLoginOpen(true) }}>دخول</button>
+            </>
+          )}
+        </div>
         <button className="menu-button" aria-label="القائمة" onClick={() => setMobileMenu((value) => !value)}><Menu size={22} /></button>
       </header>
 
       <main>
+        {appError && <p className="app-alert customer-alert" role="alert">{appError}</p>}
         <section className="hero">
           <div className="hero-copy">
             <div className="mini-badge"><span>✦</span> متع حلاوتك اليوم</div>
@@ -347,7 +534,8 @@ function App() {
             {!currentCustomer ? (
               <div className="hero-signup">
                 <p>إذا معندكش حساب اعمل حساب ومبعد نفرحو بيك 🥰</p>
-                <button className="primary-btn" onClick={() => setSignupOpen(true)}>إنشاء الحساب <Heart size={18} /></button>
+                <button className="primary-btn" onClick={() => { setAppError(''); setSignupOpen(true) }}>إنشاء الحساب <Heart size={18} /></button>
+                <button className="hero-login" onClick={() => { setAppError(''); setLoginOpen(true) }}>عندك حساب؟ ادخل برقمك</button>
               </div>
             ) : (
               <button className="primary-btn" onClick={() => document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' })}>شوف الكاتالوغ <ChevronLeft size={18} /></button>
@@ -422,6 +610,23 @@ function App() {
               <label>تاريخ الولادة<input name="birthDate" type="date" required /></label>
             </div>
             <button type="submit" className="primary-btn full">إنشاء الحساب <Heart size={18} /></button>
+            {appError && <p className="form-error" role="alert">{appError}</p>}
+          </form>
+        </div>
+      )}
+
+      {loginOpen && (
+        <div className="modal-backdrop" role="dialog" aria-modal="true">
+          <form className="signup-modal login-modal" onSubmit={loginCustomer}>
+            <button type="button" className="modal-close" aria-label="إغلاق" onClick={() => setLoginOpen(false)}><X size={20} /></button>
+            <div className="modal-icon login-icon"><UserRound size={26} /></div>
+            <p className="eyebrow">رجعتلنا</p>
+            <h2>دخول للحساب</h2>
+            <label className="phone-login-label">رقم الهاتف
+              <input name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="+216..." dir="ltr" required />
+            </label>
+            <button type="submit" className="primary-btn full">دخول للحساب</button>
+            {appError && <p className="form-error" role="alert">{appError}</p>}
           </form>
         </div>
       )}
@@ -450,6 +655,7 @@ function App() {
               <button onClick={stampCustomer}>تأكيد</button>
             </div>
             {stampMessage && <p className="stamp-message">{stampMessage}</p>}
+            {appError && <p className="form-error" role="alert">{appError}</p>}
           </div>
         </div>
       )}
