@@ -622,7 +622,7 @@ function App() {
             <p className="eyebrow">تابعونا</p>
             <h2>صفحاتنا على السوشيال ميديا</h2>
             <p>اكتشفوا آخر منتجاتنا، عروضنا وأخبار Tasty Dalloul.</p>
-            <a className="social-link instagram-link" href="https://www.instagram.com/tasty_dalloul/" target="_blank" rel="noreferrer">
+            <a className="social-link instagram-link" href="https://www.instagram.com/tasty_dalloul" target="_blank" rel="noreferrer">
               <Camera size={21} />
               <span><small>Instagram</small><strong>@tasty_dalloul</strong></span>
               <ChevronLeft size={18} />
