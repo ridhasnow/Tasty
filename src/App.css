@@ -98,3 +98,117 @@
 @media (max-width: 620px) {
   .topbar { padding: 0 12px; }.brand strong { display: none; }.topbar-actions { gap: 5px; }.signup-pill, .login-pill { padding: 9px 10px; font-size: 12px; }.profile-chip { padding: 10px; }.profile-chip span { display: none; }.hero { min-height: 680px; }.hero h1 { font-size: 47px; }.hero-copy > p { font-size: 16px; }.hero-art { height: 330px; }.hero-cookie { width: 230px; height: 230px; }.orbit-one { width: 290px; height: 290px; }.orbit-two { width: 330px; height: 330px; }.card-coffee { right: -3px; }.card-cake { left: -3px; }.catalog { padding: 0 16px; margin-top: 50px; }.section-heading { align-items: start; }.section-heading h2 { font-size: 30px; }.search-box { width: 170px; }.product-grid { grid-template-columns: 1fr; }.product-image { height: 250px; }.delivery { padding: 28px 20px; }.delivery h2 { font-size: 28px; }.driver-list { grid-template-columns: 1fr; }.form-grid { grid-template-columns: 1fr; }.signup-modal { max-height: 92vh; overflow: auto; }.stamp-grid { gap: 5px; }.stamp { font-size: 12px; }.admin-shell { display: block; }.admin-sidebar { position: fixed; z-index: 50; width: 100%; height: 70px; bottom: 0; top: auto; padding: 8px; flex-direction: row; }.brand-small, .logout-btn { display: none; }.admin-sidebar nav { width: 100%; grid-template-columns: repeat(3, 1fr); }.admin-sidebar nav button { justify-content: center; height: 54px; }.admin-main { padding: 20px 12px 90px; }.admin-header { align-items: end; }.admin-header h1 { font-size: 28px; }.admin-header .primary-btn { min-height: 42px; }.admin-product { grid-template-columns: 100px 1fr 34px; }.admin-product > img { width: 100px; }.table-card { overflow-x: auto; }.table-card table { min-width: 520px; }.drivers-grid { grid-template-columns: 1fr; }.admin-login { margin-top: 30vh; }
 }
+
+/* Dark chocolate boutique theme */
+.customer-shell {
+  background:
+    radial-gradient(circle at 85% 12%, rgba(246, 93, 134, .09), transparent 24rem),
+    radial-gradient(circle at 8% 46%, rgba(255, 216, 77, .07), transparent 22rem),
+    #11110f;
+  color: #fffaf0;
+}
+.topbar { border-bottom: 1px solid rgba(255, 216, 77, .08); }
+.brand { color: #fffaf0; }
+.brand > span { background: transparent; border: 0; box-shadow: none; transform: none; }
+.brand > span img { width: 48px; height: 48px; object-fit: contain; }
+.brand strong { color: #fffaf0; }
+.topbar nav a, .topbar nav button { color: #d8d2c4; }
+.menu-button { color: #fffaf0; }
+.signup-pill { background: linear-gradient(135deg, #ffd84d, #f3b83e); color: #17130f; box-shadow: 0 10px 24px rgba(255, 216, 77, .15); }
+.login-pill { border: 1px solid rgba(246, 93, 134, .65); background: #24161b; color: #ff95b2; box-shadow: 0 8px 22px rgba(246, 93, 134, .08); }
+.profile-chip { background: #f65d86; }
+.hero {
+  background:
+    linear-gradient(135deg, rgba(255, 216, 77, .05), transparent 42%),
+    #1b1b18;
+  border: 1px solid rgba(255, 216, 77, .16);
+  box-shadow: 0 35px 90px rgba(0, 0, 0, .28);
+}
+.hero::before { border-color: rgba(255, 216, 77, .12); box-shadow: 0 0 0 40px rgba(255,255,255,.015), 0 0 0 80px rgba(255,255,255,.008); }
+.mini-badge { background: rgba(255, 216, 77, .1); border-color: rgba(255, 216, 77, .24); color: #fff4bd; }
+.mini-badge span { color: #ffd84d; }
+.hero h1 { color: #fffaf0; }
+.hero h1 em { color: #ffd84d; text-shadow: 3px 3px 0 #251b20, 5px 5px 0 rgba(246,93,134,.28); }
+.hero-copy > p { color: #c7c0b1; }
+.hero-signup p { color: #fffaf0; }
+.hero-login { color: #ff9ab6; }
+.primary-btn { background: linear-gradient(135deg, #f65d86, #df3f72); box-shadow: 0 12px 28px rgba(246,93,134,.2); }
+.hero-art { height: 470px; }
+.hero-photo {
+  width: 430px;
+  height: 430px;
+  object-fit: cover;
+  object-position: 50% 55%;
+  border-radius: 28px;
+  border: 5px solid rgba(255, 216, 77, .9);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, .45), 14px 14px 0 rgba(246,93,134,.28);
+  animation: photoFloat 6s ease-in-out infinite;
+}
+.hero-photo-logo {
+  position: absolute;
+  right: 12px;
+  bottom: 18px;
+  z-index: 4;
+  width: 92px;
+  height: 92px;
+  padding: 5px;
+  border-radius: 50%;
+  background: #151815;
+  border: 3px solid #ffd84d;
+  box-shadow: 0 14px 30px rgba(0,0,0,.35);
+  animation: logoBob 4s ease-in-out infinite;
+}
+.hero-photo-logo img { width: 100%; height: 100%; }
+.floating-card { background: rgba(24,24,21,.94); color: #fffaf0; border-color: rgba(255,216,77,.16); }
+.card-coffee { color: #ffd84d; }
+.card-cake { color: #ff91b1; }
+.eyebrow { color: #ff86a8; }
+.section-heading h2, .delivery h2 { color: #fffaf0; }
+.search-box { background: #1b1b18; border-color: #34342f; color: #fffaf0; }
+.search-box input { color: #fffaf0; }
+.search-box input::placeholder { color: #8f8b80; }
+.product-card {
+  background: #1b1b18;
+  border: 1px solid #34342f;
+  box-shadow: 0 18px 45px rgba(0,0,0,.22);
+}
+.product-card:hover { border-color: rgba(255,216,77,.34); box-shadow: 0 24px 55px rgba(0,0,0,.38); }
+.product-info h3 { color: #fffaf0; }
+.product-info p { color: #aaa694; }
+.product-footer strong { color: #ffd84d; }
+.product-footer button { background: linear-gradient(135deg, #ffd84d, #eab33b); color: #17130f; }
+.product-footer button:disabled { background: #30302c; color: #858277; }
+.status.available { background: #173e2a; color: #72df9e; }
+.status.unavailable { background: #4a2024; color: #ff9ba1; }
+.delivery {
+  background: linear-gradient(135deg, #20171b, #171816 58%, #272013);
+  border: 1px solid rgba(255,216,77,.14);
+  box-shadow: 0 25px 60px rgba(0,0,0,.25);
+}
+.delivery-copy > p:last-child { color: #aaa694; }
+.driver-call { background: rgba(255,255,255,.045); border-color: rgba(255,216,77,.12); }
+.driver-call:hover { background: rgba(255,216,77,.09); }
+.signup-modal, .loyalty-modal { background: #1b1b18; color: #fffaf0; border: 1px solid #35352f; }
+.modal-close { background: #24241f; border-color: #3b3b34; color: #fffaf0; }
+.form-grid input, .phone-login-label input, .stamp-actions input { background: #11110f; border-color: #3b3b34; color: #fffaf0; }
+.loyalty-subtitle { color: #aaa694; }
+.stamp { background: #2a271d; border-color: #665d3e; color: #bdb49a; }
+.stamp.active { background: #42202b; }
+.stamp-actions button { background: #ffd84d; color: #17130f; }
+@keyframes photoFloat { 50% { transform: translateY(-8px) scale(1.01); } }
+@keyframes logoBob { 50% { transform: translateY(-7px) rotate(-3deg); } }
+
+@media (max-width: 900px) {
+  .topbar { background: rgba(17,17,15,.94); backdrop-filter: blur(14px); }
+  .topbar nav { background: #1b1b18; border: 1px solid #34342f; }
+  .topbar nav a, .topbar nav button { color: #fffaf0; }
+  .hero { background: #1b1b18; }
+  .hero-photo { width: min(430px, 82vw); height: 370px; }
+  .hero-photo-logo { right: 5%; bottom: 12px; }
+}
+@media (max-width: 620px) {
+  .hero { min-height: 720px; }
+  .hero-art { height: 350px; }
+  .hero-photo { height: 320px; border-radius: 22px; }
+  .hero-photo-logo { width: 76px; height: 76px; }
+}

@@ -405,7 +405,7 @@ function App() {
         ) : (
           <>
             <aside className="admin-sidebar">
-              <div className="brand brand-small"><span>TD</span><strong>Tasty Dalloul</strong></div>
+              <div className="brand brand-small"><span><img src="/tasty-logo.svg" alt="" /></span><strong>Tasty Dalloul</strong></div>
               <nav>
                 <button className={adminTab === 'menu' ? 'active' : ''} onClick={() => setAdminTab('menu')}><ShoppingBag size={19} /> الكاتالوغ</button>
                 <button className={adminTab === 'customers' ? 'active' : ''} onClick={() => setAdminTab('customers')}><Users size={19} /> الحرفاء</button>
@@ -481,7 +481,7 @@ function App() {
     <div className="customer-shell">
       <div className="grain" />
       <header className="topbar">
-        <a className="brand" href="/"><span>TD</span><strong>Tasty Dalloul</strong></a>
+        <a className="brand" href="/"><span><img src="/tasty-logo.svg" alt="" /></span><strong>Tasty Dalloul</strong></a>
         <nav className={mobileMenu ? 'open' : ''}>
           <a href="#catalog" onClick={() => setMobileMenu(false)}>الكاتالوغ</a>
           {currentCustomer && <button onClick={() => setStampModal(true)}>بطاقة الولاء</button>}
@@ -506,7 +506,7 @@ function App() {
         {appError && <p className="app-alert customer-alert" role="alert">{appError}</p>}
         <section className="hero">
           <div className="hero-copy">
-            <div className="mini-badge"><span>✦</span> متع حلاوتك اليوم</div>
+            <div className="mini-badge"><span>✦</span> نورتونا</div>
             <h1>مرحبا بيكم في<br /><em>Tasty Dalloul</em></h1>
             <p>كراب طازج، كوكتالات منعشة، وحكاية حلوة كل نهار.</p>
             {!currentCustomer ? (
@@ -520,12 +520,8 @@ function App() {
             )}
           </div>
           <div className="hero-art">
-            <div className="orbit orbit-one" />
-            <div className="orbit orbit-two" />
-            <div className="hero-cookie">
-              <div className="cookie-center">TD</div>
-              <span className="chip chip-one" /><span className="chip chip-two" /><span className="chip chip-three" /><span className="chip chip-four" />
-            </div>
+            <img className="hero-photo" src="/tasty-shop.jpg" alt="محل Tasty Dalloul" />
+            <div className="hero-photo-logo"><img src="/tasty-logo.svg" alt="Tasty Dalloul" /></div>
             <div className="floating-card card-coffee"><Coffee size={18} /><span>كوفي منعش</span></div>
             <div className="floating-card card-cake"><CakeSlice size={18} /><span>حلو اليوم</span></div>
           </div>
