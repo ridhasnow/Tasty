@@ -337,6 +337,72 @@
 .driver-call:hover { background: rgba(255,216,77,.09); }
 .signup-modal, .loyalty-modal { background: #1b1b18; color: #fffaf0; border: 1px solid #35352f; }
 .modal-close { background: #24241f; border-color: #3b3b34; color: #fffaf0; }
+.mobile-social-button,
+.mobile-contact-button {
+  min-height: 46px;
+  border: 0;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  font-weight: 800;
+}
+.topbar nav .mobile-social-button {
+  background: rgba(255,216,77,.1);
+  color: #ffd84d;
+  padding: 0 12px;
+}
+.topbar nav .mobile-contact-button {
+  background: linear-gradient(135deg, #65c96f, #2e9c62);
+  color: #07120a;
+  padding: 0 12px;
+}
+.social-modal {
+  width: min(440px, calc(100vw - 24px));
+  border: 1px solid rgba(255,216,77,.18);
+  border-radius: 24px;
+  background: linear-gradient(145deg, #1e181a, #171816);
+  color: #fffaf0;
+  padding: 32px 22px 24px;
+  position: relative;
+  text-align: center;
+  box-shadow: 0 30px 80px rgba(0,0,0,.45);
+}
+.social-modal .modal-close {
+  background: rgba(17,17,15,.82);
+  border-color: rgba(255,255,255,.16);
+  color: #fff;
+}
+.social-modal-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  margin: 0 auto 12px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #ffd84d, #f65d86);
+  color: #17130f;
+}
+.social-modal h2 { margin: 4px 0 8px; }
+.social-modal > p:not(.eyebrow) { color: #bbb3a5; margin: 0 0 18px; }
+.social-link {
+  min-height: 68px;
+  border: 1px solid rgba(255,216,77,.22);
+  border-radius: 16px;
+  background: rgba(255,255,255,.045);
+  color: #fffaf0;
+  padding: 10px 12px;
+  display: grid;
+  grid-template-columns: 38px 1fr 20px;
+  align-items: center;
+  direction: rtl;
+  text-align: right;
+  text-decoration: none;
+}
+.social-link small,
+.social-link strong { display: block; }
+.social-link small { color: #aaa694; }
 .form-grid input, .phone-login-label input, .stamp-actions input { background: #11110f; border-color: #3b3b34; color: #fffaf0; }
 .loyalty-subtitle { color: #aaa694; }
 .stamp { background: #2a271d; border-color: #665d3e; color: #bdb49a; }

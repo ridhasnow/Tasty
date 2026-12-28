@@ -3,6 +3,7 @@ import {
   ChevronLeft,
   Gift,
   Heart,
+  Camera,
   Menu,
   Phone,
   Plus,
@@ -90,6 +91,7 @@ function App() {
   const [signupOpen, setSignupOpen] = useState(false)
   const [loginOpen, setLoginOpen] = useState(false)
   const [bookingOpen, setBookingOpen] = useState(false)
+  const [socialOpen, setSocialOpen] = useState(false)
   const [adminLoggedIn, setAdminLoggedIn] = useState(() => sessionStorage.getItem('td-admin') === 'true')
   const [appError, setAppError] = useState('')
   const [adminTab, setAdminTab] = useState<'menu' | 'customers' | 'drivers'>('menu')
@@ -482,8 +484,10 @@ function App() {
       <header className="topbar">
         <a className="brand" href="/"><span><img src="/tasty-logo.png" alt="" /></span><strong>Tasty Dalloul</strong></a>
         <nav className={mobileMenu ? 'open' : ''}>
-          <a href="#catalog" onClick={() => setMobileMenu(false)}>الكاتالوغ</a>
-          {currentCustomer && <button onClick={() => setStampModal(true)}>بطاقة الولاء</button>}
+          <a href="#catalog" onClick={() => setMobileMenu(false)}>Menu</a>
+          <button className="mobile-social-button" onClick={() => { setMobileMenu(false); setSocialOpen(true) }}>صفحاتنا على السوشيال ميديا</button>
+          <a className="mobile-contact-button" href="tel:+21625909802" onClick={() => setMobileMenu(false)}>تواصل معنا</a>
+          {currentCustomer && <button onClick={() => setStampModal(true)}>Carte fidélité</button>}
         </nav>
         <div className="topbar-actions">
           <button className="booking-pill" onClick={() => setBookingOpen(true)}>
@@ -606,6 +610,23 @@ function App() {
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {socialOpen && (
+        <div className="modal-backdrop" role="dialog" aria-modal="true">
+          <div className="social-modal">
+            <button type="button" className="modal-close" aria-label="إغلاق" onClick={() => setSocialOpen(false)}><X size={20} /></button>
+            <div className="social-modal-icon"><Camera size={30} /></div>
+            <p className="eyebrow">تابعونا</p>
+            <h2>صفحاتنا على السوشيال ميديا</h2>
+            <p>اكتشفوا آخر منتجاتنا، عروضنا وأخبار Tasty Dalloul.</p>
+            <a className="social-link instagram-link" href="https://www.instagram.com/tasty_dalloul/" target="_blank" rel="noreferrer">
+              <Camera size={21} />
+              <span><small>Instagram</small><strong>@tasty_dalloul</strong></span>
+              <ChevronLeft size={18} />
+            </a>
           </div>
         </div>
       )}
