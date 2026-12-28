@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useState, type CSSProperties, type FormEvent } from 'react'
 import {
-  CakeSlice,
   ChevronLeft,
-  Coffee,
   Gift,
   Heart,
   Menu,
@@ -405,7 +403,7 @@ function App() {
         ) : (
           <>
             <aside className="admin-sidebar">
-              <div className="brand brand-small"><span><img src="/tasty-logo.svg" alt="" /></span><strong>Tasty Dalloul</strong></div>
+              <div className="brand brand-small"><span><img src="/tasty-logo.png" alt="" /></span><strong>Tasty Dalloul</strong></div>
               <nav>
                 <button className={adminTab === 'menu' ? 'active' : ''} onClick={() => setAdminTab('menu')}><ShoppingBag size={19} /> الكاتالوغ</button>
                 <button className={adminTab === 'customers' ? 'active' : ''} onClick={() => setAdminTab('customers')}><Users size={19} /> الحرفاء</button>
@@ -481,7 +479,7 @@ function App() {
     <div className="customer-shell">
       <div className="grain" />
       <header className="topbar">
-        <a className="brand" href="/"><span><img src="/tasty-logo.svg" alt="" /></span><strong>Tasty Dalloul</strong></a>
+        <a className="brand" href="/"><span><img src="/tasty-logo.png" alt="" /></span><strong>Tasty Dalloul</strong></a>
         <nav className={mobileMenu ? 'open' : ''}>
           <a href="#catalog" onClick={() => setMobileMenu(false)}>الكاتالوغ</a>
           {currentCustomer && <button onClick={() => setStampModal(true)}>بطاقة الولاء</button>}
@@ -508,7 +506,6 @@ function App() {
           <div className="hero-copy">
             <div className="mini-badge"><span>✦</span> نورتونا</div>
             <h1>مرحبا بيكم في<br /><em>Tasty Dalloul</em></h1>
-            <p>كراب طازج، كوكتالات منعشة، وحكاية حلوة كل نهار.</p>
             {!currentCustomer ? (
               <div className="hero-signup">
                 <p>إذا معندكش حساب اعمل حساب ومبعد نفرحو بيك 🥰</p>
@@ -516,21 +513,19 @@ function App() {
                 <button className="hero-login" onClick={() => { setAppError(''); setLoginOpen(true) }}>عندك حساب؟ ادخل برقمك</button>
               </div>
             ) : (
-              <button className="primary-btn" onClick={() => document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' })}>شوف الكاتالوغ <ChevronLeft size={18} /></button>
+              <button className="primary-btn" onClick={() => document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' })}>شوف الMenu <ChevronLeft size={18} /></button>
             )}
           </div>
           <div className="hero-art">
             <img className="hero-photo" src="/tasty-shop.jpg" alt="محل Tasty Dalloul" />
-            <div className="hero-photo-logo"><img src="/tasty-logo.svg" alt="Tasty Dalloul" /></div>
-            <div className="floating-card card-coffee"><Coffee size={18} /><span>كوفي منعش</span></div>
-            <div className="floating-card card-cake"><CakeSlice size={18} /><span>حلو اليوم</span></div>
+            <div className="hero-photo-logo"><img src="/tasty-logo.png" alt="Tasty Dalloul" /></div>
           </div>
         </section>
 
         <section className="catalog" id="catalog">
           <div className="section-heading">
-            <div><p className="eyebrow">اختياراتنا</p><h2>كاتالوغ لذيذ</h2></div>
-            <label className="search-box"><Search size={18} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="ابحث عن حلوى..." /></label>
+            <div className="catalog-title"><h2>Menu Tasty Dalloul</h2></div>
+            <label className="search-box"><Search size={18} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="ابحث" /></label>
           </div>
           <div className="product-grid">
             {filteredProducts.map((product, index) => (
