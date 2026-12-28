@@ -578,8 +578,8 @@ function App() {
               <img src="/event-birthday.jpg" alt="حفلات Tasty Dalloul" />
               <div className="booking-hero-overlay">
                 <span className="booking-sparkle">✦</span>
-                <p className="eyebrow">لحظات تستحق الحلاوة</p>
-                <h2>حفلتك، بطريقتك</h2>
+                <p className="eyebrow">لحظات تستحق لمسة Tasty</p>
+                <h2>فرحتكم معانا فرحتين</h2>
               </div>
             </div>
             <div className="booking-body">
