@@ -89,6 +89,7 @@ function App() {
   const [currentCustomer, setCurrentCustomer] = useState<Customer | null>(() => readLocal('td-session', null))
   const [signupOpen, setSignupOpen] = useState(false)
   const [loginOpen, setLoginOpen] = useState(false)
+  const [bookingOpen, setBookingOpen] = useState(false)
   const [adminLoggedIn, setAdminLoggedIn] = useState(() => sessionStorage.getItem('td-admin') === 'true')
   const [appError, setAppError] = useState('')
   const [adminTab, setAdminTab] = useState<'menu' | 'customers' | 'drivers'>('menu')
@@ -485,6 +486,10 @@ function App() {
           {currentCustomer && <button onClick={() => setStampModal(true)}>بطاقة الولاء</button>}
         </nav>
         <div className="topbar-actions">
+          <button className="booking-pill" onClick={() => setBookingOpen(true)}>
+            <Heart size={16} />
+            احجز لحفلتك
+          </button>
           {currentCustomer ? (
             <>
               <button className="profile-chip" onClick={() => setStampModal(true)}><UserRound size={18} /><span>{currentCustomer.firstName} {currentCustomer.lastName}</span></button>
@@ -564,6 +569,46 @@ function App() {
           </div>
         </section>
       </main>
+
+      {bookingOpen && (
+        <div className="modal-backdrop" role="dialog" aria-modal="true">
+          <div className="booking-modal">
+            <button type="button" className="modal-close" aria-label="إغلاق" onClick={() => setBookingOpen(false)}><X size={20} /></button>
+            <div className="booking-hero">
+              <img src="/event-birthday.jpg" alt="حفلات Tasty Dalloul" />
+              <div className="booking-hero-overlay">
+                <span className="booking-sparkle">✦</span>
+                <p className="eyebrow">لحظات تستحق الحلاوة</p>
+                <h2>حفلتك، بطريقتك</h2>
+              </div>
+            </div>
+            <div className="booking-body">
+              <p className="booking-description">
+                يمكننا الاهتمام بحفلاتكم الخاصة وتخصيص المكان على ذمتكم لمناسباتكم وأفراحكم، أو توفير كل ما تحتاجونه من منتجاتنا لمناسباتكم.
+              </p>
+              <p className="booking-description booking-call-text">للحجز والاستفسار اتصلوا على الرقم التالي</p>
+              <a className="booking-phone" href="tel:+21625909802" aria-label="الاتصال على 25909802">
+                <span className="booking-phone-icon"><Phone size={22} /></span>
+                <strong dir="ltr">25909802</strong>
+              </a>
+              <div className="event-categories">
+                <div className="event-category">
+                  <img src="/event-birthday.jpg" alt="حفلات عيد ميلاد" />
+                  <strong>حفلات عيد ميلاد</strong>
+                </div>
+                <div className="event-category">
+                  <img src="/event-engagement.jpg" alt="حفلات الخطوبة" />
+                  <strong>حفلات خطوبة</strong>
+                </div>
+                <div className="event-category">
+                  <img src="/event-khatan.jpg" alt="حفلات الختان" />
+                  <strong>حفلات ختان</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {signupOpen && (
         <div className="modal-backdrop" role="dialog" aria-modal="true">

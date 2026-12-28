@@ -9,6 +9,22 @@
 .signup-pill, .profile-chip { justify-self: end; border: 0; border-radius: 999px; background: var(--ink); color: white; padding: 12px 18px; font-weight: 800; }
 .profile-chip { display: flex; align-items: center; gap: 8px; }
 .topbar-actions { justify-self: end; display: flex; align-items: center; gap: 8px; }
+.booking-pill {
+  min-height: 44px;
+  border: 1px solid rgba(156, 232, 166, .42);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #65c96f, #2e9c62);
+  color: #07120a;
+  padding: 9px 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-weight: 900;
+  box-shadow: 0 10px 24px rgba(46, 156, 98, .18), inset 0 1px rgba(255,255,255,.35);
+  white-space: nowrap;
+}
+.booking-pill:hover { transform: translateY(-2px); filter: brightness(1.08); }
 .login-pill { border: 1px solid #e6a8b7; border-radius: 999px; background: #fff0f4; color: #a63c5c; padding: 11px 16px; font-weight: 800; }
 .hero-login { border: 0; background: transparent; color: #7d354a; font-weight: 800; margin-right: 12px; text-decoration: underline; text-underline-offset: 3px; }
 .app-alert { max-width: 720px; margin: 14px auto; padding: 12px 16px; border: 1px solid #f1b6bb; border-radius: 12px; background: #fff0f1; color: #9e3038; font-weight: 700; }
@@ -86,6 +102,122 @@
 .loyalty-modal { text-align: center; }.loyalty-subtitle { color: #817967; }.stamp-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin: 26px 0; }
 .stamp { aspect-ratio: 1; border-radius: 50%; border: 2px dashed #dbcfae; background: #fff8df; color: #b5a98a; font-weight: 900; }.stamp.active { border-style: solid; border-color: var(--pink); background: #ffe4ed; color: var(--pink); box-shadow: 0 5px 12px rgba(246,93,134,.15); }
 .stamp-actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; direction: rtl; }.stamp-actions input { height: 48px; border: 1px solid #e8dec9; border-radius: 12px; padding: 0 12px; }.stamp-actions button { border: 0; border-radius: 12px; background: var(--ink); color: white; padding: 0 18px; font-weight: 800; }.stamp-message { color: #177a48; font-weight: 800; }
+.booking-modal {
+  width: min(720px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  border: 1px solid rgba(255, 216, 77, .24);
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 12% 20%, rgba(246,93,134,.13), transparent 12rem),
+    radial-gradient(circle at 88% 70%, rgba(255,216,77,.12), transparent 14rem),
+    #1b1718;
+  color: #fffaf0;
+  position: relative;
+  box-shadow: 0 30px 90px rgba(0,0,0,.45);
+}
+.booking-modal .modal-close {
+  background: rgba(17,17,15,.82);
+  border-color: rgba(255,255,255,.18);
+  color: #fff;
+  z-index: 6;
+}
+.booking-hero {
+  height: 250px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px 28px 0 0;
+}
+.booking-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.booking-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(20,12,18,.08), rgba(20,12,18,.84));
+}
+.booking-hero-overlay {
+  position: absolute;
+  right: 28px;
+  bottom: 18px;
+  z-index: 2;
+  text-align: right;
+}
+.booking-hero-overlay .eyebrow { color: #ffb0c5; }
+.booking-hero-overlay h2 { margin: 2px 0 0; color: #fff; font-size: 38px; }
+.booking-sparkle {
+  position: absolute;
+  left: -40px;
+  top: -32px;
+  color: #ffd84d;
+  font-size: 28px;
+  animation: cardFloat 3s ease-in-out infinite;
+}
+.booking-body { padding: 24px 28px 28px; text-align: center; }
+.booking-description {
+  max-width: 590px;
+  margin: 0 auto 10px;
+  color: #e4dccf;
+  line-height: 1.9;
+  font-size: 16px;
+}
+.booking-call-text { margin-top: 14px; color: #cfc5b7; font-weight: 800; }
+.booking-phone {
+  min-width: 290px;
+  min-height: 68px;
+  margin: 12px auto 22px;
+  padding: 8px 18px;
+  border: 1px solid rgba(255,216,77,.38);
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(255,216,77,.16), rgba(246,93,134,.12));
+  color: #fffaf0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-decoration: none;
+  font-size: 25px;
+  box-shadow: 0 14px 34px rgba(0,0,0,.22);
+}
+.booking-phone-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #65c96f;
+  color: #07120a;
+  display: grid;
+  place-items: center;
+  animation: phonePulse 2s ease-in-out infinite;
+}
+.event-categories {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.event-category {
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  color: #fffaf0;
+  font-size: 14px;
+}
+.event-category img {
+  width: 112px;
+  height: 112px;
+  border: 3px solid #ffd84d;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 12px 28px rgba(0,0,0,.28), 5px 5px 0 rgba(246,93,134,.25);
+  transition: .25s ease;
+}
+.event-category:hover img { transform: translateY(-5px) rotate(-2deg); }
+@keyframes phonePulse {
+  50% { box-shadow: 0 0 0 9px rgba(101,201,111,.16); }
+}
 .loyalty-modal {
   width: min(520px, calc(100vw - 32px));
   max-height: calc(100vh - 32px);
@@ -264,5 +396,54 @@
   }
   .stamp-actions button {
     height: 46px;
+  }
+}
+
+@media (max-width: 620px) {
+  .topbar-actions {
+    gap: 4px;
+  }
+  .booking-pill {
+    min-height: 38px;
+    padding: 7px 9px;
+    gap: 5px;
+    font-size: 11px;
+  }
+  .booking-pill svg { width: 14px; height: 14px; }
+  .booking-modal {
+    width: calc(100vw - 20px);
+    max-height: calc(100vh - 20px);
+    border-radius: 22px;
+  }
+  .booking-hero {
+    height: 190px;
+    border-radius: 22px 22px 0 0;
+  }
+  .booking-hero-overlay {
+    right: 18px;
+    bottom: 12px;
+  }
+  .booking-hero-overlay h2 { font-size: 28px; }
+  .booking-body { padding: 20px 14px 18px; }
+  .booking-description {
+    font-size: 14px;
+    line-height: 1.75;
+  }
+  .booking-phone {
+    width: 100%;
+    min-width: 0;
+    min-height: 62px;
+  }
+  .event-categories {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .event-category {
+    font-size: 11px;
+  }
+  .event-category img {
+    width: 82px;
+    height: 82px;
+    border-width: 2px;
   }
 }
